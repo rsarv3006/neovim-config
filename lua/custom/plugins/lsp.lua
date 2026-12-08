@@ -10,14 +10,20 @@ return {
   },
   {
     'neovim/nvim-lspconfig',
+    priority = 1000,
     dependencies = {
-      { 'williamboman/mason.nvim', opts = {} },
-      'williamboman/mason-lspconfig.nvim',
+      'williamboman/mason.nvim',
       'WhoIsSethDaniel/mason-tool-installer.nvim',
       { 'j-hui/fidget.nvim', opts = {} },
       'hrsh7th/cmp-nvim-lsp',
     },
     config = function()
+      -- nvim-lspconfig skips :LspInfo on nvim 0.12 (built-in `:lsp` command
+      -- supersedes it), but muscle memory: alias it to the health check.
+      vim.api.nvim_create_user_command('LspInfo', ':checkhealth vim.lsp', {
+        desc = 'Alias to `:checkhealth vim.lsp`',
+      })
+
       vim.api.nvim_create_autocmd('LspAttach', {
         group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
         callback = function(event)
@@ -104,7 +110,7 @@ return {
       local capabilities = vim.lsp.protocol.make_client_capabilities()
       capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
 
-      -- ── NEW API: declare server configs with vim.lsp.config ─────────────
+      -- ── Declare server configs with vim.lsp.config (nvim 0.11+ core API) ─
       vim.lsp.config('lua_ls', {
         capabilities = capabilities,
         settings = {
@@ -114,10 +120,25 @@ return {
         },
       })
 
+      local function first_zig_bin()
+        local matches = vim.fn.glob('~/.local/share/mise/installs/zig/*/bin/zig', false, true)
+        if type(matches) ~= 'table' then
+          matches = matches ~= '' and vim.split(matches, '\n') or {}
+        end
+        for _, p in ipairs(matches) do
+          if p:match '/latest/' then
+            return p
+          end
+        end
+        return matches[1] or vim.env.ZIG or nil
+      end
+
+      local zig_exe = vim.fn.exepath 'zig'
       vim.lsp.config('zls', {
         capabilities = capabilities,
-        cmd = { vim.fn.expand '~/.local/share/nvim/mason/bin/zls' },
+        cmd = { vim.fn.expand '~/.local/bin/zls' },
         root_markers = { 'build.zig', '.git' },
+        settings = { zig_exe_path = zig_exe },
       })
 
       vim.lsp.config('dartls', {
@@ -135,17 +156,37 @@ return {
         })
         vim.lsp.enable 'sourcekit'
       end
+
+      -- ── Explicitly enable installed servers ─────────────────────────────
+      -- The builtin `:lsp` command (nvim 0.12) makes nvim-lspconfig skip its
+      -- own `:Lsp*` aliases, but `vim.lsp.enable` still starts servers per-buffer.
+      local mason_bin = vim.fn.stdpath 'data' .. '/mason/bin'
+      local function enable_if(cmd, server)
+        if vim.fn.executable(cmd) == 1 then
+          vim.lsp.enable(server)
+        end
+      end
+
+      enable_if(mason_bin .. '/lua-language-server', 'lua_ls')
+      enable_if(mason_bin .. '/zls', 'zls')
+      enable_if('dart', 'dartls')
       -- ────────────────────────────────────────────────────────────────────
-
-      local ensure_installed = { 'lua_ls', 'zls', 'stylua', 'prettier' }
-      require('mason-tool-installer').setup { ensure_installed = ensure_installed }
-
+    end,
+  },
+  {
+    'williamboman/mason.nvim',
+    cmd = 'Mason',
+    opts = {},
+  },
+  {
+    'williamboman/mason-lspconfig.nvim',
+    dependencies = 'williamboman/mason.nvim',
+    event = 'VeryLazy',
+    config = function()
       require('mason-lspconfig').setup {
         ensure_installed = {},
-        automatic_installation = false,
+        automatic_installation = true,
         handlers = {
-          -- The default handler now just enables the server; config is
-          -- already declared above via vim.lsp.config.
           function(server_name)
             vim.lsp.enable(server_name)
           end,
@@ -154,10 +195,10 @@ return {
     end,
   },
   {
-    'GustavEikaas/easy-dotnet.nvim',
-    dependencies = { 'nvim-lua/plenary.nvim', 'nvim-telescope/telescope.nvim' },
-    config = function()
-      require('easy-dotnet').setup()
-    end,
+    'WhoIsSethDaniel/mason-tool-installer.nvim',
+    event = 'VeryLazy',
+    opts = {
+      ensure_installed = { 'lua-language-server', 'zls', 'stylua', 'prettier' },
+    },
   },
 }

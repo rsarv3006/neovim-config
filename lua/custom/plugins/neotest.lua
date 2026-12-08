@@ -12,14 +12,12 @@ return {
       'antoinemadec/fixcursorhold.nvim',
       'nvim-neotest/neotest-python',
       'haydenmeade/neotest-jest',
-      'Issafalcon/neotest-dotnet',
     },
     config = function()
       require('neotest').setup {
         adapters = {
           require 'neotest-python',
           require 'neotest-go',
-          require 'neotest-dotnet',
           require 'neotest-jest' {
             jestcommand = 'npm test --',
             jestconfigfile = 'custom.jest.config.ts',

@@ -20,24 +20,16 @@ return {
       'nvim-lua/plenary.nvim',
       'nvim-treesitter/nvim-treesitter',
     },
-    opts = {
-      strategies = {
-        chat = {
-          adapter = 'copilot',
-        },
-        inline = { adapter = 'bigbox' },
-      },
-    },
     config = function()
       require('codecompanion').setup {
         auto_mode = {
           enabled = true,
-          primary_adapter = 'bigbox',
-          fast_adapter = 'bigbox',
-          fast_model = 'gemma4:12b',
-          rules = {
-            max_tokens_for_fast = 16000, -- tune to your fast model's context
-          },
+          primary_adapter = 'llama_cpp',
+          fast_adapter = 'llama_cpp',
+          fast_model = 'unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL',
+          -- rules = {
+          -- max_tokens_for_fast = 16000, -- tune to your fast model's context
+          -- },
         },
 
         rules = {
@@ -68,44 +60,6 @@ return {
         },
         adapters = {
           http = {
-            bigbox = function()
-              return require('codecompanion.adapters').extend('openai_compatible', {
-                env = {
-                  api_key = 'not-needed',
-                  url = 'http://10.0.0.39:11434',
-                },
-                schema = {
-                  model = {
-                    default = 'hf.co/unsloth/Qwen3.6-27B-MTP-GGUF:Q3_K_M',
-                    choices = {
-                      'hf.co/unsloth/Qwen3.6-27B-MTP-GGUF:Q3_K_M',
-                      'gpt-oss-65k',
-                      'qwen3.5:9b-65k',
-                      'gemma4:e4b-65k',
-                      'qwen3.6:latest',
-                    },
-                  },
-                },
-              })
-            end,
-            localBox = function()
-              return require('codecompanion.adapters').extend('openai_compatible', {
-                env = {
-                  api_key = 'not-needed',
-                  url = 'http://localhost:11434',
-                },
-                schema = {
-                  model = {
-                    default = 'gemma4:12b',
-                    choices = {
-                      'gemma4:e4b',
-                      'granite4.1:30b-q3_K_S',
-                      'gemma4:12b',
-                    },
-                  },
-                },
-              })
-            end,
             llama_cpp = function()
               return require('codecompanion.adapters').extend('openai_compatible', {
                 env = {
@@ -114,10 +68,9 @@ return {
                 },
                 schema = {
                   model = {
-                    default = 'unsloth/Qwen3.6-27B-MTP-GGUF:Q3_K_M',
+                    default = 'unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL',
                     choices = {
-                      'unsloth/Qwen3.6-27B-MTP-GGUF:Q3_K_M',
-                      'unsloth/Nemotron-3-Nano-30B-A3B-Q3_K_S',
+                      'unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL',
                     },
                   },
                 },
@@ -127,10 +80,10 @@ return {
         },
         strategies = {
           chat = {
-            adapter = 'bigbox',
+            adapter = 'llama_cpp',
           },
           inline = {
-            adapter = 'bigbox',
+            adapter = 'llama_cpp',
           },
         },
         display = {
@@ -141,20 +94,20 @@ return {
       }
     end,
   },
-  {
-    dir = '~/dev/ai-scalpel.nvim',
-    dependencies = { 'nvim-lua/plenary.nvim' },
-    config = function()
-      require('ai-scalpel').setup {
-        api = {
-          base_url = 'http://10.0.0.39:8082/v1',
-          model = 'unsloth/Qwen3.6-27B-MTP-GGUF:Q3_K_M',
-        },
-        context = {
-          auto_discover = true,
-          max_discovered = 5,
-        },
-      }
-    end,
-  },
+  -- {
+  --   dir = '~/dev/ai-scalpel.nvim',
+  --   dependencies = { 'nvim-lua/plenary.nvim' },
+  --   config = function()
+  --     require('ai-scalpel').setup {
+  --       api = {
+  --         base_url = 'http://10.0.0.39:8082/v1',
+  --         model = 'unsloth/Qwen3.6-27B-MTP-GGUF:Q3_K_M',
+  --       },
+  --       context = {
+  --         auto_discover = true,
+  --         max_discovered = 5,
+  --       },
+  --     }
+  --   end,
+  -- },
 }

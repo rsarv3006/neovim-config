@@ -248,7 +248,6 @@ require('lazy').setup({
   { -- Fuzzy Finder (files, lsp, etc)
     'nvim-telescope/telescope.nvim',
     event = 'VimEnter',
-    branch = '0.1.x',
     dependencies = {
       'nvim-lua/plenary.nvim',
       { -- If encountering errors, see telescope-fzf-native README for installation instructions
@@ -440,18 +439,49 @@ require('lazy').setup({
   },
 
   {
-    'navarasu/onedark.nvim',
+    'bjarneo/ethereal.nvim',
     priority = 1000,
     config = function()
-      ---@diagnostic disable-next-line: missing-fields
-      require('onedark').setup {
-        style = 'darker',
+      require('ethereal').setup {
         transparent = true,
       }
 
-      vim.cmd.colorscheme 'onedark'
+      vim.cmd.colorscheme 'ethereal'
     end,
   },
+  --
+
+  -- {
+  --   'savq/melange-nvim',
+  --   lazy = false,
+  --   priority = 1000,
+  --   config = function()
+  --     vim.opt.termguicolors = true
+
+  --     vim.api.nvim_create_autocmd('ColorScheme', {
+  --       pattern = 'melange',
+  --       callback = function()
+  --         local groups = {
+  --           'Normal',
+  --           'NormalNC',
+  --           'NormalFloat',
+  --           'FloatBorder',
+  --           'SignColumn',
+  --           'EndOfBuffer',
+  --           'LineNr',
+  --           'CursorLineNr',
+  --           'FoldColumn',
+  --           'MsgArea',
+  --         }
+  --         for _, group in ipairs(groups) do
+  --           vim.api.nvim_set_hl(0, group, { bg = 'NONE', ctermbg = 'NONE' })
+  --         end
+  --       end,
+  --     })
+
+  --     vim.cmd.colorscheme 'melange'
+  --   end,
+  -- },
 
   -- Highlight todo, notes, etc in comments
   { 'folke/todo-comments.nvim', event = 'VimEnter', dependencies = { 'nvim-lua/plenary.nvim' }, opts = { signs = false } },
@@ -493,30 +523,28 @@ require('lazy').setup({
       --  Check out: https://github.com/echasnovski/mini.nvim
     end,
   },
-  { -- Highlight, edit, and navigate code
+  { -- Parser management (highlighting is native on nvim 0.12)
     'nvim-treesitter/nvim-treesitter',
     build = ':TSUpdate',
-    main = 'nvim-treesitter.configs', -- Sets main module to use for opts
-    -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-    opts = {
-      ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
-      -- Autoinstall languages that are not installed
-      auto_install = true,
-      highlight = {
-        enable = true,
-        -- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
-        --  If you are experiencing weird indenting issues, add the language to
-        --  the list of additional_vim_regex_highlighting and disabled languages for indent.
-        additional_vim_regex_highlighting = { 'ruby' },
-      },
-      indent = { enable = true, disable = { 'ruby' } },
-    },
-    -- There are additional nvim-treesitter modules that you can use to interact
-    -- with nvim-treesitter. You should go explore a few and see what interests you:
-    --
-    --    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
-    --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
-    --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
+    config = function()
+      local ok, install = pcall(require, 'nvim-treesitter.install')
+      if ok then
+        pcall(install.install, {
+          'bash',
+          'c',
+          'diff',
+          'html',
+          'http',
+          'lua',
+          'luadoc',
+          'markdown',
+          'markdown_inline',
+          'query',
+          'vim',
+          'vimdoc',
+        }, {})
+      end
+    end,
   },
 
   -- The following comments only work if you have downloaded the kickstart repo, not just copy pasted the
@@ -578,6 +606,92 @@ require('lazy').setup({
   },
 })
 
+-- Cyberpunk-Icy colorscheme (matches Ghostty)
+-- do
+--   local colors = {
+--     bg = '#0a0a0f',
+--     fg = '#d4b3f7',
+--     black = '#1a1a2e',
+--     red = '#ff0055',
+--     green = '#00ff9f',
+--     yellow = '#fffc00',
+--     blue = '#7b2fff',
+--     magenta = '#ff00ff',
+--     cyan = '#00ffff',
+--     white = '#d4b3f7',
+--     bright = {
+--       black = '#444468',
+--       red = '#ff3377',
+--       green = '#33ffb2',
+--       yellow = '#fffe33',
+--       blue = '#9955ff',
+--       magenta = '#ff55ff',
+--       cyan = '#55ffff',
+--       white = '#ffffff',
+--     },
+--     selection = '#004d4d',
+--   }
+
+--   vim.cmd.colorscheme 'default' -- clear previous
+
+--   -- Core (transparent)
+--   vim.api.nvim_set_hl(0, 'Normal', { fg = colors.fg, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'NormalFloat', { fg = colors.fg, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'NormalNC', { fg = colors.fg, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'CursorLine', { bg = colors.black })
+--   vim.api.nvim_set_hl(0, 'Visual', { bg = colors.selection })
+--   vim.api.nvim_set_hl(0, 'LineNr', { fg = colors.bright.black, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'CursorLineNr', { fg = colors.cyan, bold = true, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'SignColumn', { bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'EndOfBuffer', { bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'StatusLine', { fg = colors.fg, bg = colors.black })
+--   vim.api.nvim_set_hl(0, 'StatusLineNC', { fg = colors.bright.black, bg = colors.black })
+--   vim.api.nvim_set_hl(0, 'VertSplit', { fg = colors.bright.black, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'WinSeparator', { fg = colors.bright.black, bg = 'NONE' })
+
+--   -- Syntax
+--   vim.api.nvim_set_hl(0, 'Comment', { fg = colors.bright.black, italic = true })
+--   vim.api.nvim_set_hl(0, 'Constant', { fg = colors.magenta })
+--   vim.api.nvim_set_hl(0, 'String', { fg = colors.green })
+--   vim.api.nvim_set_hl(0, 'Character', { fg = colors.green })
+--   vim.api.nvim_set_hl(0, 'Number', { fg = colors.yellow })
+--   vim.api.nvim_set_hl(0, 'Boolean', { fg = colors.magenta })
+--   vim.api.nvim_set_hl(0, 'Identifier', { fg = colors.cyan })
+--   vim.api.nvim_set_hl(0, 'Function', { fg = colors.blue })
+--   vim.api.nvim_set_hl(0, 'Statement', { fg = colors.red })
+--   vim.api.nvim_set_hl(0, 'Keyword', { fg = colors.red })
+--   vim.api.nvim_set_hl(0, 'Operator', { fg = colors.cyan })
+--   vim.api.nvim_set_hl(0, 'PreProc', { fg = colors.yellow })
+--   vim.api.nvim_set_hl(0, 'Type', { fg = colors.blue })
+--   vim.api.nvim_set_hl(0, 'Special', { fg = colors.magenta })
+--   vim.api.nvim_set_hl(0, 'Underlined', { fg = colors.cyan, underline = true })
+--   vim.api.nvim_set_hl(0, 'Todo', { fg = colors.yellow, bold = true })
+
+--   -- Diagnostics
+--   vim.api.nvim_set_hl(0, 'DiagnosticError', { fg = colors.red })
+--   vim.api.nvim_set_hl(0, 'DiagnosticWarn', { fg = colors.yellow })
+--   vim.api.nvim_set_hl(0, 'DiagnosticInfo', { fg = colors.cyan })
+--   vim.api.nvim_set_hl(0, 'DiagnosticHint', { fg = colors.green })
+
+--   -- Terminal colors
+--   vim.g.terminal_color_0 = colors.black
+--   vim.g.terminal_color_1 = colors.red
+--   vim.g.terminal_color_2 = colors.green
+--   vim.g.terminal_color_3 = colors.yellow
+--   vim.g.terminal_color_4 = colors.blue
+--   vim.g.terminal_color_5 = colors.magenta
+--   vim.g.terminal_color_6 = colors.cyan
+--   vim.g.terminal_color_7 = colors.white
+--   vim.g.terminal_color_8 = colors.bright.black
+--   vim.g.terminal_color_9 = colors.bright.red
+--   vim.g.terminal_color_10 = colors.bright.green
+--   vim.g.terminal_color_11 = colors.bright.yellow
+--   vim.g.terminal_color_12 = colors.bright.blue
+--   vim.g.terminal_color_13 = colors.bright.magenta
+--   vim.g.terminal_color_14 = colors.bright.cyan
+--   vim.g.terminal_color_15 = colors.bright.white
+-- end
+
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
 
@@ -587,3 +701,120 @@ vim.opt.shiftwidth = 2
 vim.opt.expandtab = true
 
 vim.keymap.set('n', '<leader>asg', ':ScalpelGenerate<CR>', { desc = 'Scalpel: Generate code' })
+
+-- Cyberpunk-Icy (cooler / less pink)
+-- do
+--   local colors = {
+--     bg = '#07070c',
+--     fg = '#c0e0ff',
+--     black = '#0a0a12',
+--     red = '#ff3366',
+--     green = '#00ffcc',
+--     yellow = '#e0ff66',
+--     blue = '#55aaff',
+--     magenta = '#bb77ff',
+--     cyan = '#00ffff',
+--     white = '#c0e0ff',
+--     bright = {
+--       black = '#2a2a44',
+--       red = '#ff6699',
+--       green = '#33ffdd',
+--       yellow = '#f0ff99',
+--       blue = '#77bbff',
+--       magenta = '#cc99ff',
+--       cyan = '#66ffff',
+--       white = '#ffffff',
+--     },
+--     selection = '#003344',
+--   }
+
+--   vim.cmd.colorscheme 'default'
+
+--   -- Core (transparent)
+--   vim.api.nvim_set_hl(0, 'Normal', { fg = colors.fg, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'NormalFloat', { fg = colors.fg, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'NormalNC', { fg = colors.fg, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'FloatBorder', { fg = colors.cyan, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'FloatTitle', { fg = colors.cyan, bg = 'NONE' })
+
+--   vim.api.nvim_set_hl(0, 'CursorLine', { bg = colors.black })
+--   vim.api.nvim_set_hl(0, 'Visual', { bg = colors.selection })
+--   vim.api.nvim_set_hl(0, 'LineNr', { fg = colors.bright.black, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'CursorLineNr', { fg = colors.cyan, bold = true, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'SignColumn', { bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'EndOfBuffer', { bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'Folded', { fg = colors.bright.black, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'FoldColumn', { bg = 'NONE' })
+
+--   vim.api.nvim_set_hl(0, 'StatusLine', { fg = colors.fg, bg = colors.black })
+--   vim.api.nvim_set_hl(0, 'StatusLineNC', { fg = colors.bright.black, bg = colors.black })
+--   vim.api.nvim_set_hl(0, 'WinSeparator', { fg = colors.bright.black, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'VertSplit', { fg = colors.bright.black, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'ModeMsg', { fg = colors.bg, bg = colors.cyan, bold = true })
+--   vim.api.nvim_set_hl(0, 'MsgArea', { fg = colors.fg, bg = 'NONE' })
+
+--   -- mini.statusline
+--   vim.api.nvim_set_hl(0, 'MiniStatuslineModeNormal', { fg = colors.bg, bg = colors.cyan, bold = true })
+--   vim.api.nvim_set_hl(0, 'MiniStatuslineModeInsert', { fg = colors.bg, bg = colors.green, bold = true })
+--   vim.api.nvim_set_hl(0, 'MiniStatuslineModeVisual', { fg = colors.bg, bg = colors.magenta, bold = true })
+--   vim.api.nvim_set_hl(0, 'MiniStatuslineModeReplace', { fg = colors.bg, bg = colors.red, bold = true })
+--   vim.api.nvim_set_hl(0, 'MiniStatuslineModeCommand', { fg = colors.bg, bg = colors.yellow, bold = true })
+--   vim.api.nvim_set_hl(0, 'MiniStatuslineDevinfo', { fg = colors.fg, bg = colors.black })
+--   vim.api.nvim_set_hl(0, 'MiniStatuslineFileinfo', { fg = colors.fg, bg = colors.black })
+--   vim.api.nvim_set_hl(0, 'MiniStatuslineFilename', { fg = colors.fg, bg = colors.black })
+--   vim.api.nvim_set_hl(0, 'MiniStatuslineInactive', { fg = colors.bright.black, bg = colors.black })
+
+--   -- Telescope
+--   vim.api.nvim_set_hl(0, 'TelescopeNormal', { fg = colors.fg, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'TelescopeBorder', { fg = colors.cyan, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'TelescopePromptNormal', { fg = colors.fg, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'TelescopePromptBorder', { fg = colors.cyan, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'TelescopeResultsNormal', { fg = colors.fg, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'TelescopeResultsBorder', { fg = colors.cyan, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'TelescopePreviewNormal', { fg = colors.fg, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'TelescopePreviewBorder', { fg = colors.cyan, bg = 'NONE' })
+--   vim.api.nvim_set_hl(0, 'TelescopeSelection', { bg = colors.selection })
+--   vim.api.nvim_set_hl(0, 'TelescopeMatching', { fg = colors.cyan, bold = true })
+
+--   -- Syntax
+--   vim.api.nvim_set_hl(0, 'Comment', { fg = colors.bright.black, italic = true })
+--   vim.api.nvim_set_hl(0, 'Constant', { fg = colors.magenta })
+--   vim.api.nvim_set_hl(0, 'String', { fg = colors.green })
+--   vim.api.nvim_set_hl(0, 'Character', { fg = colors.green })
+--   vim.api.nvim_set_hl(0, 'Number', { fg = colors.yellow })
+--   vim.api.nvim_set_hl(0, 'Boolean', { fg = colors.magenta })
+--   vim.api.nvim_set_hl(0, 'Identifier', { fg = colors.cyan })
+--   vim.api.nvim_set_hl(0, 'Function', { fg = colors.blue })
+--   vim.api.nvim_set_hl(0, 'Statement', { fg = colors.red })
+--   vim.api.nvim_set_hl(0, 'Keyword', { fg = colors.red })
+--   vim.api.nvim_set_hl(0, 'Operator', { fg = colors.cyan })
+--   vim.api.nvim_set_hl(0, 'PreProc', { fg = colors.yellow })
+--   vim.api.nvim_set_hl(0, 'Type', { fg = colors.blue })
+--   vim.api.nvim_set_hl(0, 'Special', { fg = colors.magenta })
+--   vim.api.nvim_set_hl(0, 'Underlined', { fg = colors.cyan, underline = true })
+--   vim.api.nvim_set_hl(0, 'Todo', { fg = colors.yellow, bold = true })
+
+--   -- Diagnostics
+--   vim.api.nvim_set_hl(0, 'DiagnosticError', { fg = colors.red })
+--   vim.api.nvim_set_hl(0, 'DiagnosticWarn', { fg = colors.yellow })
+--   vim.api.nvim_set_hl(0, 'DiagnosticInfo', { fg = colors.cyan })
+--   vim.api.nvim_set_hl(0, 'DiagnosticHint', { fg = colors.green })
+
+--   -- Terminal colors
+--   vim.g.terminal_color_0 = colors.black
+--   vim.g.terminal_color_1 = colors.red
+--   vim.g.terminal_color_2 = colors.green
+--   vim.g.terminal_color_3 = colors.yellow
+--   vim.g.terminal_color_4 = colors.blue
+--   vim.g.terminal_color_5 = colors.magenta
+--   vim.g.terminal_color_6 = colors.cyan
+--   vim.g.terminal_color_7 = colors.white
+--   vim.g.terminal_color_8 = colors.bright.black
+--   vim.g.terminal_color_9 = colors.bright.red
+--   vim.g.terminal_color_10 = colors.bright.green
+--   vim.g.terminal_color_11 = colors.bright.yellow
+--   vim.g.terminal_color_12 = colors.bright.blue
+--   vim.g.terminal_color_13 = colors.bright.magenta
+--   vim.g.terminal_color_14 = colors.bright.cyan
+--   vim.g.terminal_color_15 = colors.bright.white
+-- end

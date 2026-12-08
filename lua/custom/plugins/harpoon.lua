@@ -17,7 +17,7 @@ return {
       vim.keymap.set('n', '<leader>hp', function()
         harpoon:list():select(1)
       end)
-      vim.keymap.set('n', '<leaderl>ht', function()
+      vim.keymap.set('n', '<leader>ht', function()
         harpoon:list():select(2)
       end)
       vim.keymap.set('n', '<leader>hl', function()
