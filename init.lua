@@ -700,8 +700,6 @@ vim.opt.softtabstop = 2
 vim.opt.shiftwidth = 2
 vim.opt.expandtab = true
 
-vim.keymap.set('n', '<leader>asg', ':ScalpelGenerate<CR>', { desc = 'Scalpel: Generate code' })
-
 -- Cyberpunk-Icy (cooler / less pink)
 -- do
 --   local colors = {

@@ -94,20 +94,4 @@ return {
       }
     end,
   },
-  -- {
-  --   dir = '~/dev/ai-scalpel.nvim',
-  --   dependencies = { 'nvim-lua/plenary.nvim' },
-  --   config = function()
-  --     require('ai-scalpel').setup {
-  --       api = {
-  --         base_url = 'http://10.0.0.39:8082/v1',
-  --         model = 'unsloth/Qwen3.6-27B-MTP-GGUF:Q3_K_M',
-  --       },
-  --       context = {
-  --         auto_discover = true,
-  --         max_discovered = 5,
-  --       },
-  --     }
-  --   end,
-  -- },
 }
